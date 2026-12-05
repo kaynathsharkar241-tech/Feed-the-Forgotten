@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badges, when %}
+{% block content %}
+<h1 class="h3 mb-3">Available food</h1>
+
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search food..."></div>
+  <div class="col-md-3">
+    <select class="form-select" name="food_type">
+      <option value="">All food types</option>
+      {% for t in food_types %}<option {% if t == food_type %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input class="form-control" name="location" value="{{ location }}" placeholder="Area"></div>
+  <div class="col-md-2"><button class="btn btn-success w-100">Search</button></div>
+</form>
+
+<div class="row g-3">
+  {% for view in donations %}
+    {% set d = view.data %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 card-title">{{ d.title }} {{ badges(view) }}</h2>
+          <p class="mb-1 text-muted">{{ d.food_type }} · <strong>{{ d.quantity }} {{ d.unit }}</strong> left</p>
+          <p class="mb-1">📍 {{ d.location }}</p>
+          <p class="mb-1">⏰ Pick up by {{ when(d.pickup_deadline) }}</p>
+          <p class="small text-muted mb-0">From {{ d.donor_name }}</p>
+        </div>
+        <div class="card-footer bg-white">
+          <a class="btn btn-outline-success btn-sm" href="{{ url_for('donation_page', donation_id=d.id) }}">View</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <p class="text-muted">No food available right now. Try a different search.</p>
+  {% endfor %}
+</div>
+{% endblock %}

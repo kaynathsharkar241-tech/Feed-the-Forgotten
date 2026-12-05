@@ -1,0 +1,10 @@
+{% from "_macros.html" import stars %}
+{% for r in reviews %}
+  <div class="card card-body mb-2">
+    <div class="text-warning">{{ stars(r.rating) }}</div>
+    {% if r.comment %}<p class="mb-1">{{ r.comment }}</p>{% endif %}
+    <small class="text-muted">by {{ r.reviewer_name }}</small>
+  </div>
+{% else %}
+  <p class="text-muted">No reviews yet.</p>
+{% endfor %}

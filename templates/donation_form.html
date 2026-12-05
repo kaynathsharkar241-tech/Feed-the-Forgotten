@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% macro val(field, default='') -%}
+  {{ form.get(field) if form.get(field) is not none else (donation[field] if donation else default) }}
+{%- endmacro %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+<h1 class="h3 mb-3">{{ 'Edit donation' if donation else 'Donate food' }}</h1>
+<form method="post" class="card card-body shadow-sm">
+  <label class="form-label">What food is it?</label>
+  <input class="form-control mb-3" name="title" value="{{ val('title') }}" placeholder="e.g. Chicken biryani" required>
+
+  <label class="form-label">Food type</label>
+  {% set chosen = val('food_type') %}
+  <select class="form-select mb-3" name="food_type">
+    {% for t in food_types %}<option {% if t == chosen %}selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+
+  <div class="row g-2 mb-3">
+    <div class="col-5">
+      <label class="form-label">Quantity</label>
+      <input class="form-control" type="number" min="1" step="1" name="quantity" value="{{ val('quantity') }}" placeholder="e.g. 15" required>
+    </div>
+    <div class="col-7">
+      <label class="form-label">Unit</label>
+      <input class="form-control" name="unit" value="{{ val('unit') }}" placeholder="plates, kg, pieces, packets..." required>
+    </div>
+  </div>
+
+  <label class="form-label">Pickup location</label>
+  <input class="form-control mb-3" name="location" value="{{ val('location', user.address) }}" required>
+
+  <label class="form-label">Pick up by</label>
+  {% set deadline = form.get('pickup_deadline') or (donation.pickup_deadline.strftime('%Y-%m-%dT%H:%M') if donation else '') %}
+  <input class="form-control mb-3" type="datetime-local" name="pickup_deadline" value="{{ deadline }}" required>
+
+  <label class="form-label">Notes (optional)</label>
+  <textarea class="form-control mb-3" name="notes" rows="2">{{ val('notes') }}</textarea>
+
+  {% set veg = form.get('is_vegetarian') if form else (donation.is_vegetarian if donation else False) %}
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" name="is_vegetarian" value="1" id="veg" {% if veg %}checked{% endif %}>
+    <label class="form-check-label" for="veg">Vegetarian</label>
+  </div>
+  <button class="btn btn-success">{{ 'Save changes' if donation else 'Post donation' }}</button>
+</form>
+</div></div>
+{% endblock %}

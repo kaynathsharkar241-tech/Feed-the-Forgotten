@@ -1,0 +1,38 @@
+{% from "_macros.html" import status, when %}
+{# Shows requests to a donor, with approve / decline / mark picked up buttons. Needs: requests #}
+{% for r in requests %}
+  <div class="card card-body mb-2">
+    <div class="d-flex justify-content-between">
+      <strong><a href="{{ url_for('user_page', user_id=r.receiver_id) }}">{{ r.receiver_name }}</a></strong>
+      {{ status(r.status) }}
+    </div>
+    {% if show_title %}<div class="small">for <a href="{{ url_for('donation_page', donation_id=r.donation_id) }}">{{ r.title }}</a></div>{% endif %}
+    <div class="small">Wants <strong>{{ r.quantity }} {{ r.unit }}</strong>
+      {% if r.status == 'pending' %}({{ r.remaining }} left){% endif %}</div>
+    {% if r.message %}<p class="small mb-2">"{{ r.message }}"</p>{% endif %}
+
+    {% if r.status == 'pending' and r.quantity > r.remaining %}
+      <p class="mb-2"><span class="badge bg-danger">Insufficient</span>
+        <small>Only {{ r.remaining }} {{ r.unit }} left.</small></p>
+      <form method="post" action="{{ url_for('reject_request', request_id=r.id) }}">
+        <button class="btn btn-outline-danger btn-sm">Decline</button>
+      </form>
+    {% elif r.status == 'pending' %}
+      <form method="post" action="{{ url_for('approve_request', request_id=r.id) }}" class="d-flex gap-2 mb-2">
+        <input class="form-control form-control-sm" type="datetime-local" name="pickup_time" required>
+        <button class="btn btn-success btn-sm">Approve</button>
+      </form>
+      <form method="post" action="{{ url_for('reject_request', request_id=r.id) }}">
+        <button class="btn btn-outline-danger btn-sm">Decline</button>
+      </form>
+    {% elif r.status == 'approved' %}
+      <p class="small mb-2">Pickup: {{ when(r.pickup_time) }}
+        {% if r.volunteer_name %}· Volunteer: {{ r.volunteer_name }}{% else %}· No volunteer yet{% endif %}</p>
+      <form method="post" action="{{ url_for('complete_pickup', request_id=r.id) }}">
+        <button class="btn btn-primary btn-sm">Mark as picked up</button>
+      </form>
+    {% endif %}
+  </div>
+{% else %}
+  <p class="text-muted">No requests yet.</p>
+{% endfor %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stars %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <h1 class="h3 mb-3">My profile</h1>
+    <form method="post" class="card card-body shadow-sm">
+      <p class="mb-2"><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Role:</strong> {{ user.role_label }}</p>
+      <label class="form-label">Name</label>
+      <input class="form-control mb-3" name="name" value="{{ user.name }}" required>
+      <label class="form-label">Phone</label>
+      <input class="form-control mb-3" name="phone" value="{{ user.phone }}">
+      <label class="form-label">Address</label>
+      <input class="form-control mb-3" name="address" value="{{ user.address }}">
+      <button class="btn btn-success">Save</button>
+    </form>
+  </div>
+  <div class="col-md-6">
+    <h2 class="h4 mb-3">Reviews about me {% if average %}<small class="text-muted">({{ average }} / 5)</small>{% endif %}</h2>
+    {% include "_reviews.html" %}
+  </div>
+</div>
+{% endblock %}

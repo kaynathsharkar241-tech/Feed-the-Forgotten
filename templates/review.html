@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+<h1 class="h3 mb-3">Review {{ other_name }}</h1>
+<p class="text-muted">For: {{ req.title }}</p>
+<form method="post" class="card card-body shadow-sm">
+  <label class="form-label">Rating</label>
+  <select class="form-select mb-3" name="rating" required>
+    {% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ '★' * n }} ({{ n }})</option>{% endfor %}
+  </select>
+  <label class="form-label">Comment (optional)</label>
+  <textarea class="form-control mb-3" name="comment" rows="3"></textarea>
+  <button class="btn btn-success">Submit review</button>
+</form>
+</div></div>
+{% endblock %}

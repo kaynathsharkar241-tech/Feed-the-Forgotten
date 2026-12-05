@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badges, status, when %}
+{% block content %}
+{% set d = donation.data %}
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card card-body shadow-sm">
+      <h1 class="h3">{{ d.title }} {{ badges(donation) }}</h1>
+      <p class="mb-1">{{ status(d.status) }} {% if expired and d.status == 'available' %}<span class="badge bg-dark">Expired</span>{% endif %}</p>
+      <p class="mb-1"><strong>Type:</strong> {{ d.food_type }}</p>
+      <p class="mb-1"><strong>Left:</strong> {{ d.quantity }} {{ d.unit }}</p>
+      <p class="mb-1"><strong>Location:</strong> {{ d.location }}</p>
+      <p class="mb-1"><strong>Pick up by:</strong> {{ when(d.pickup_deadline) }}</p>
+      {% if d.notes %}<p class="mb-1"><strong>Notes:</strong> {{ d.notes }}</p>{% endif %}
+      <p class="mb-0"><strong>Donor:</strong> <a href="{{ url_for('user_page', user_id=d.donor_id) }}">{{ d.donor_name }}</a></p>
+
+      {% if user and user.id == d.donor_id and d.status == 'available' and can_edit %}
+        <div class="mt-3 d-flex gap-2">
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit_donation', donation_id=d.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_donation', donation_id=d.id) }}"
+                onsubmit="return confirm('Remove this donation?')">
+            <button class="btn btn-outline-danger btn-sm">Remove</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if user and user.can_request and d.status == 'available' and not expired %}
+      <div class="card card-body shadow-sm mt-3">
+        {% if my_request %}
+          <p class="mb-0">You asked for {{ my_request.quantity }} {{ d.unit }}. Status: {{ status(my_request.status) }}</p>
+        {% else %}
+          <form method="post" action="{{ url_for('request_food', donation_id=d.id) }}">
+            <label class="form-label">How much do you need? ({{ d.quantity }} {{ d.unit }} left)</label>
+            <div class="input-group mb-2" style="max-width: 260px">
+              <input class="form-control" type="number" name="quantity" min="1" step="1" value="1" required>
+              <span class="input-group-text">{{ d.unit }}</span>
+            </div>
+            <label class="form-label">Message to the donor (optional)</label>
+            <textarea class="form-control mb-2" name="message" rows="2" placeholder="e.g. For 10 people at our shelter"></textarea>
+            <button class="btn btn-success">Request this food</button>
+          </form>
+        {% endif %}
+      </div>
+    {% elif my_request %}
+      <div class="card card-body shadow-sm mt-3">
+        <p class="mb-0">You asked for {{ my_request.quantity }} {{ d.unit }}. Status: {{ status(my_request.status) }}</p>
+      </div>
+    {% elif not user %}
+      <p class="mt-3"><a href="{{ url_for('login', next=request.path) }}">Log in</a> to request this food.</p>
+    {% endif %}
+  </div>
+
+  <div class="col-md-5">
+    {% if user and user.id == d.donor_id %}
+      <h2 class="h5">Requests</h2>
+      {% include "_requests_for_donor.html" %}
+    {% endif %}
+
+    {% if user and user.id != d.donor_id and not user.is_admin %}
+      <details class="mt-3">
+        <summary class="small text-muted">Report a problem with this donation</summary>
+        <form method="post" action="{{ url_for('report_donation', donation_id=d.id) }}" class="mt-2">
+          <textarea class="form-control mb-2" name="reason" rows="2" required></textarea>
+          <button class="btn btn-outline-danger btn-sm">Send report</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

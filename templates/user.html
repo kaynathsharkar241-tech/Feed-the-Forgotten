@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">{{ person.name }} <small class="text-muted">{{ person.role_label }}</small></h1>
+<p>{% if average %}Rating: <strong>{{ average }} / 5</strong> from {{ reviews|length }} review(s){% else %}No ratings yet.{% endif %}</p>
+{% include "_reviews.html" %}
+{% endblock %}

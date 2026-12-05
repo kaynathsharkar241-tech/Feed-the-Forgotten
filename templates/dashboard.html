@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status, when %}
+{% block content %}
+<h1 class="h3 mb-4">Hello, {{ user.name }}</h1>
+
+{% if user.can_donate %}
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 mb-0">My active donations</h2>
+        <a class="btn btn-success btn-sm" href="{{ url_for('new_donation') }}">+ Donate food</a>
+      </div>
+      {% for d in donations %}
+        <div class="card card-body mb-2">
+          <div class="d-flex justify-content-between">
+            <a href="{{ url_for('donation_page', donation_id=d.id) }}">{{ d.title }}</a> {{ status(d.status) }}
+          </div>
+          <small class="text-muted">{{ d.quantity }} {{ d.unit }} left · Pick up by {{ when(d.pickup_deadline) }}</small>
+        </div>
+      {% else %}
+        <p class="text-muted">No active donations.</p>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      <h2 class="h5">Requests to answer</h2>
+      {% with requests = to_answer, show_title = true %}{% include "_requests_for_donor.html" %}{% endwith %}
+    </div>
+  </div>
+{% endif %}
+
+{% if user.can_request %}
+  <h2 class="h5">My requests</h2>
+  {% for r in my_requests %}
+    <div class="card card-body mb-2">
+      <div class="d-flex justify-content-between">
+        <a href="{{ url_for('donation_page', donation_id=r.donation_id) }}">{{ r.title }}</a> {{ status(r.status) }}
+      </div>
+      <small class="text-muted">{{ r.quantity }} {{ r.unit }} · From {{ r.donor_name }} · {{ r.location }}</small>
+      {% if r.status == 'approved' %}
+        <p class="small mb-2">Pickup: {{ when(r.pickup_time) }}{% if r.volunteer_name %} · Volunteer: {{ r.volunteer_name }}{% endif %}</p>
+        <form method="post" action="{{ url_for('complete_pickup', request_id=r.id) }}">
+          <button class="btn btn-primary btn-sm">I received the food</button>
+        </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="text-muted">No open requests. <a href="{{ url_for('home') }}">Find food</a></p>
+  {% endfor %}
+{% endif %}
+
+{% if user.can_volunteer %}
+  <div class="row g-4 mt-1">
+    <div class="col-md-6">
+      <h2 class="h5">My deliveries</h2>
+      {% for p in my_pickups %}
+        <div class="card card-body mb-2">
+          <strong>{{ p.quantity }} {{ p.unit }} of {{ p.title }}</strong>
+          <small>From {{ p.donor_name }} ({{ p.location }}) to {{ p.receiver_name }}</small>
+          <small>Pickup: {{ when(p.pickup_time) }}</small>
+          <form method="post" action="{{ url_for('complete_pickup', request_id=p.id) }}" class="mt-2">
+            <button class="btn btn-primary btn-sm">Delivered</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="text-muted">No deliveries assigned to you.</p>
+      {% endfor %}
+    </div>
+    <div class="col-md-6">
+      <h2 class="h5">Pickups that need a volunteer</h2>
+      {% include "_open_pickups.html" %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

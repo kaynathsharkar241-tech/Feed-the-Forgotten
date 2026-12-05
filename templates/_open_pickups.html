@@ -1,0 +1,14 @@
+{% from "_macros.html" import when %}
+{% set list = pickups if pickups is defined else open_pickups %}
+{% for p in list %}
+  <div class="card card-body mb-2">
+    <strong>{{ p.quantity }} {{ p.unit }} of {{ p.title }}</strong>
+    <small>From {{ p.donor_name }} ({{ p.location }}) to {{ p.receiver_name }}</small>
+    <small>Pickup: {{ when(p.pickup_time) }}</small>
+    <form method="post" action="{{ url_for('take_pickup', pickup_id=p.pickup_id) }}" class="mt-2">
+      <button class="btn btn-success btn-sm">I'll deliver this</button>
+    </form>
+  </div>
+{% else %}
+  <p class="text-muted">No pickups need a volunteer right now.</p>
+{% endfor %}

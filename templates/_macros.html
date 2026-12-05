@@ -1,0 +1,15 @@
+{% macro badges(view) -%}
+  {# Badges added by the Decorator pattern #}
+  {% for label, color in view.badges() %}<span class="badge bg-{{ color }} me-1">{{ label }}</span>{% endfor %}
+{%- endmacro %}
+
+{% macro status(value) -%}
+  {% set colors = {'available': 'success', 'reserved': 'warning', 'completed': 'secondary',
+                   'pending': 'info', 'approved': 'primary', 'rejected': 'danger',
+                   'scheduled': 'info', 'assigned': 'primary', 'open': 'danger', 'resolved': 'secondary'} %}
+  <span class="badge bg-{{ colors.get(value, 'secondary') }}">{{ value|capitalize }}</span>
+{%- endmacro %}
+
+{% macro when(dt) -%}{{ dt.strftime('%d %b %Y, %I:%M %p') if dt else '' }}{%- endmacro %}
+
+{% macro stars(n) -%}{{ '★' * n }}{{ '☆' * (5 - n) }}{%- endmacro %}

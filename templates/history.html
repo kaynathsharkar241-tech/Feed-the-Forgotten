@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status, when %}
+{% block content %}
+<h1 class="h3 mb-3">History</h1>
+
+{% if donations is defined %}
+  <h2 class="h5">My donations</h2>
+  <table class="table table-sm bg-white">
+    <tr><th>Food</th><th>Left</th><th>Pick up by</th><th>Status</th></tr>
+    {% for d in donations %}
+      <tr><td><a href="{{ url_for('donation_page', donation_id=d.id) }}">{{ d.title }}</a></td>
+          <td>{{ d.quantity }} {{ d.unit }}</td><td>{{ when(d.pickup_deadline) }}</td><td>{{ status(d.status) }}</td></tr>
+    {% else %}<tr><td colspan="4" class="text-muted">None yet.</td></tr>{% endfor %}
+  </table>
+  <h2 class="h5 mt-4">Food I gave away</h2>
+  <table class="table table-sm bg-white">
+    <tr><th>Food</th><th>Amount</th><th>Given to</th><th></th></tr>
+    {% for r in given %}
+      <tr><td>{{ r.title }}</td><td>{{ r.quantity }} {{ r.unit }}</td><td>{{ r.receiver_name }}</td>
+          <td><a href="{{ url_for('review', request_id=r.id) }}">Review receiver</a></td></tr>
+    {% else %}<tr><td colspan="4" class="text-muted">None yet.</td></tr>{% endfor %}
+  </table>
+{% endif %}
+
+{% if requests is defined %}
+  <h2 class="h5 mt-4">My requests</h2>
+  <table class="table table-sm bg-white">
+    <tr><th>Food</th><th>Amount</th><th>From</th><th>Status</th><th></th></tr>
+    {% for r in requests %}
+      <tr><td>{{ r.title }}</td><td>{{ r.quantity }} {{ r.unit }}</td><td>{{ r.donor_name }}</td><td>{{ status(r.status) }}</td>
+          <td>{% if r.status == 'completed' %}<a href="{{ url_for('review', request_id=r.id) }}">Review donor</a>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-muted">None yet.</td></tr>{% endfor %}
+  </table>
+{% endif %}
+
+{% if pickups is defined %}
+  <h2 class="h5 mt-4">My deliveries</h2>
+  <table class="table table-sm bg-white">
+    <tr><th>Food</th><th>From</th><th>To</th><th>Pickup</th><th>Status</th></tr>
+    {% for p in pickups %}
+      <tr><td>{{ p.quantity }} {{ p.unit }} of {{ p.title }}</td><td>{{ p.donor_name }}</td><td>{{ p.receiver_name }}</td>
+          <td>{{ when(p.pickup_time) }}</td><td>{{ status(p.pickup_status) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-muted">None yet.</td></tr>{% endfor %}
+  </table>
+{% endif %}
+{% endblock %}

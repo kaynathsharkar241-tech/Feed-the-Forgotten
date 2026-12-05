@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import when %}
+{% block content %}
+<h1 class="h3 mb-3">Notifications</h1>
+<ul class="list-group">
+  {% for n in notifications %}
+    <li class="list-group-item {% if not n.is_read %}list-group-item-warning{% endif %}">
+      {{ n.message }}<br><small class="text-muted">{{ when(n.created_at) }}</small>
+    </li>
+  {% else %}
+    <li class="list-group-item text-muted">No notifications yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

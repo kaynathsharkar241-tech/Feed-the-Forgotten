@@ -54,3 +54,56 @@ Feed the Forgotten aims to build a community where surplus edible food is shared
 ---
 
 *This repository contains the CSE327 Section 6 Software Engineering project, Feed the Forgotten.*
+
+
+---
+
+## How to Run
+
+1. Install and start MySQL (for example `brew install mysql` then `brew services start mysql`).
+2. Open `config.py` and set your MySQL user and password (default: `root` with no password).
+3. In this folder, run:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python init_db.py
+python app.py
+```
+
+4. Open http://127.0.0.1:5000
+
+Sample logins created by `init_db.py`:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@fff.com | admin123 |
+| Donor | donor@fff.com | password123 |
+| Receiver | receiver@fff.com | password123 |
+| Volunteer | volunteer@fff.com | password123 |
+| NGO | ngo@fff.com | password123 |
+
+## Design Patterns Used
+
+| Pattern | File | Where it is used |
+|---|---|---|
+| Singleton | `patterns/singleton_db.py` | `Database` — one shared MySQL connection for the whole app |
+| Factory | `patterns/factory_user.py` | `UserFactory` — creates Donor, Receiver, Volunteer, NGO or Admin from the role |
+| Builder | `patterns/builder_donation.py` | `DonationBuilder` — builds and checks a donation step by step |
+| Facade | `patterns/facade_rescue.py` | `FoodRescueFacade` — the one entry point the pages use (e.g. `approve_request`) |
+| Adapter | `patterns/adapter_notify.py` | `EmailAdapter` — lets an email service be used through the same `send()` as in-app notifications |
+| Proxy | `patterns/proxy_admin.py` | `AdminServiceProxy` — checks the user is an admin and logs every admin action |
+| Decorator | `patterns/decorator_badges.py` | `UrgentBadge`, `VegetarianBadge` — add badges to a donation without changing it |
+
+## Project Structure
+
+```
+app.py              All web pages (routes)
+config.py           MySQL settings
+schema.sql          Database tables
+init_db.py          Creates the database and sample data
+services.py         Small services, one per table (used only by the Facade)
+patterns/           The 7 design patterns
+templates/          HTML pages (Bootstrap)
+```
