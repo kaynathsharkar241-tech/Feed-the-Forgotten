@@ -1,10 +1,3 @@
-"""
-Run this once:  python init_db.py
-Start over with empty tables:  python init_db.py --reset   (deletes all data!)
-
-It creates the MySQL database and tables, an admin account,
-and a few sample users and donations so you can try the app.
-"""
 import sys
 from datetime import datetime, timedelta
 

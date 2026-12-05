@@ -1,6 +1,3 @@
--- Feed the Forgotten: MySQL tables
--- init_db.py runs this file for you.
-
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -18,8 +15,8 @@ CREATE TABLE IF NOT EXISTS donations (
     donor_id INT NOT NULL,
     title VARCHAR(150) NOT NULL,
     food_type VARCHAR(50) NOT NULL,
-    quantity INT NOT NULL,          -- how much is still left to give
-    unit VARCHAR(30) NOT NULL,      -- plates, kg, pieces, packets...
+    quantity INT NOT NULL,
+    unit VARCHAR(30) NOT NULL,
     location VARCHAR(255) NOT NULL,
     pickup_deadline DATETIME NOT NULL,
     notes TEXT,
@@ -33,7 +30,7 @@ CREATE TABLE IF NOT EXISTS requests (
     id INT AUTO_INCREMENT PRIMARY KEY,
     donation_id INT NOT NULL,
     receiver_id INT NOT NULL,
-    quantity INT NOT NULL,          -- how much the receiver asked for
+    quantity INT NOT NULL,
     message TEXT,
     status ENUM('pending', 'approved', 'rejected', 'completed') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

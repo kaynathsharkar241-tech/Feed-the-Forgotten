@@ -1,7 +1,3 @@
-"""
-Small services that each handle one table. The Facade (patterns/facade_rescue.py)
-is the only thing that uses them, so the routes stay simple.
-"""
 from datetime import datetime
 
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -86,7 +82,6 @@ class DonationService:
         Database().execute("UPDATE donations SET status = %s WHERE id = %s", (status, donation_id))
 
     def take_quantity(self, donation_id, amount):
-        """Takes only the amount given to one receiver off what is left."""
         Database().execute("UPDATE donations SET quantity = quantity - %s WHERE id = %s",
                            (amount, donation_id))
 

@@ -1,5 +1,4 @@
 {% macro badges(view) -%}
-  {# Badges added by the Decorator pattern #}
   {% for label, color in view.badges() %}<span class="badge bg-{{ color }} me-1">{{ label }}</span>{% endfor %}
 {%- endmacro %}
 

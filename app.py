@@ -1,9 +1,3 @@
-"""
-Feed the Forgotten: run with  python app.py  and open http://127.0.0.1:5000
-
-Every page talks to the FoodRescueFacade (Facade pattern). The admin page
-goes through AdminServiceProxy (Proxy pattern).
-"""
 from functools import wraps
 
 from flask import Flask, flash, g, redirect, render_template, request, session, url_for
@@ -18,8 +12,6 @@ app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 facade = FoodRescueFacade()
 
-
-# ---------- Login helpers ----------
 
 @app.before_request
 def load_user():
@@ -46,7 +38,6 @@ def login_required(view):
 
 
 def run(action, success_message=None):
-    """Runs a facade call and turns errors into a message on the page."""
     try:
         result = action()
         if success_message:
@@ -57,8 +48,6 @@ def run(action, success_message=None):
         return False, None
 
 
-# ---------- Home and search ----------
-
 @app.route("/")
 def home():
     keyword = request.args.get("q", "").strip()
@@ -68,8 +57,6 @@ def home():
     return render_template("home.html", donations=donations,
                            q=keyword, food_type=food_type, location=location)
 
-
-# ---------- Accounts and profile ----------
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -126,8 +113,6 @@ def user_page(user_id):
     person, reviews, average = result
     return render_template("user.html", person=person, reviews=reviews, average=average)
 
-
-# ---------- Donations ----------
 
 @app.route("/donations/new", methods=["GET", "POST"])
 @login_required
@@ -190,8 +175,6 @@ def report_donation(donation_id):
     return redirect(url_for("donation_page", donation_id=donation_id))
 
 
-# ---------- Requests and pickups ----------
-
 @app.route("/requests/<int:request_id>/approve", methods=["POST"])
 @login_required
 def approve_request(request_id):
@@ -227,8 +210,6 @@ def take_pickup(pickup_id):
     return redirect(url_for("dashboard"))
 
 
-# ---------- Reviews ----------
-
 @app.route("/requests/<int:request_id>/review", methods=["GET", "POST"])
 @login_required
 def review(request_id):
@@ -244,8 +225,6 @@ def review(request_id):
     req, _, other_name = target
     return render_template("review.html", req=req, other_name=other_name)
 
-
-# ---------- Dashboard, notifications, history ----------
 
 @app.route("/dashboard")
 @login_required
@@ -266,8 +245,6 @@ def notifications():
 def history():
     return render_template("history.html", **facade.history(g.user))
 
-
-# ---------- Admin (through the Proxy) ----------
 
 @app.route("/admin")
 @login_required

@@ -1,17 +1,3 @@
-"""
-BUILDER PATTERN
----------------
-A donation has many fields. DonationBuilder sets them one step at a time,
-checks them, and build() returns a finished Donation only if it is valid.
-
-    donation = (DonationBuilder()
-                .title("Rice and curry")
-                .quantity("10")
-                .unit("plates")
-                .location("Bashundhara R/A")
-                .pickup_deadline("2026-12-06T20:00")
-                .build())
-"""
 from dataclasses import dataclass
 from datetime import datetime
 

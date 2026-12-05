@@ -1,12 +1,3 @@
-"""
-FACTORY PATTERN
----------------
-UserFactory.create() looks at the role and returns the right kind of user
-(Donor, Receiver, Volunteer, NGO or Admin). The rest of the app never needs
-an if/else on the role to know what a user is allowed to do.
-"""
-
-
 class User:
     role = "user"
     can_donate = False
@@ -61,7 +52,6 @@ class UserFactory:
         "admin": Admin,
     }
 
-    # Roles people can choose on the sign-up page (admin is not one of them).
     SIGNUP_ROLES = ["donor", "receiver", "volunteer", "ngo"]
 
     @classmethod

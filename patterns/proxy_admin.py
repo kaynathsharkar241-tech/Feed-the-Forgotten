@@ -1,11 +1,3 @@
-"""
-PROXY PATTERN
--------------
-AdminServiceProxy has the same methods as AdminService, so the admin page
-can use it in exactly the same way. Before passing any call to the real
-AdminService, the proxy checks that the user is an admin, and it logs
-every admin action.
-"""
 import logging
 
 from patterns.singleton_db import Database
@@ -14,7 +6,6 @@ log = logging.getLogger("admin")
 
 
 class AdminService:
-    """The real admin service. It does the work but doesn't check who is calling."""
 
     def stats(self):
         db = Database()

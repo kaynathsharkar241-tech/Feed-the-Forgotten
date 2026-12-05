@@ -1,11 +1,3 @@
-"""
-FACADE PATTERN
---------------
-FoodRescueFacade is the one simple entry point the web pages use.
-Behind it are several services (accounts, donations, requests, pickups,
-reviews, reports, notifications). A page calls one method, for example
-approve_request(), and the facade does all the steps in the right order.
-"""
 from datetime import datetime
 
 from patterns.adapter_notify import NotificationService
@@ -27,7 +19,6 @@ class FoodRescueFacade:
         self.reports = ReportService()
         self.notifier = NotificationService()
 
-    # ---------- Accounts and profile ----------
 
     def register(self, name, email, password, role, phone="", address=""):
         if role not in UserFactory.SIGNUP_ROLES:
@@ -65,7 +56,6 @@ class FoodRescueFacade:
         average = round(sum(r["rating"] for r in reviews) / len(reviews), 1) if reviews else None
         return user, reviews, average
 
-    # ---------- Donations ----------
 
     def _build_donation(self, form, check_future=True):
         return (DonationBuilder()
@@ -132,7 +122,6 @@ class FoodRescueFacade:
             info["my_request"] = self.requests.find(donation_id, user.id)
         return info
 
-    # ---------- Requests, approval and pickups ----------
 
     def request_food(self, user, donation_id, quantity, message):
         if not user.can_request:
@@ -169,7 +158,6 @@ class FoodRescueFacade:
         return req
 
     def approve_request(self, user, request_id, pickup_time_text):
-        """One call does every step: check stock, take the amount off, schedule pickup, notify."""
         req = self._own_pending_request(user, request_id)
         if req["quantity"] > req["remaining"]:
             raise ValueError(f"Insufficient quantity: only {req['remaining']} {req['unit']} left, "
@@ -189,7 +177,6 @@ class FoodRescueFacade:
         )
         left = req["remaining"] - req["quantity"]
         if left == 0:
-            # Nothing left: close the donation and decline anyone still waiting.
             self.donations.set_status(req["donation_id"], "reserved")
             for other in self.requests.for_donation(req["donation_id"]):
                 if other["status"] == "pending":
@@ -225,7 +212,6 @@ class FoodRescueFacade:
             raise PermissionError("You are not part of this pickup.")
         self.requests.set_status(request_id, "completed")
         self.pickups.complete(req["pickup_id"])
-        # The donation is finished when nothing is left and every pickup is done.
         still_open = [r for r in self.requests.for_donation(req["donation_id"])
                       if r["status"] == "approved"]
         if req["remaining"] == 0 and not still_open:
@@ -233,10 +219,8 @@ class FoodRescueFacade:
         for person in {req["donor_id"], req["receiver_id"], req["volunteer_id"]} - {None, user.id}:
             self.notifier.notify(person, f"'{req['title']}' was picked up. You can now leave a review.")
 
-    # ---------- Reviews and reports ----------
 
     def review_target(self, user, request_id):
-        """Returns (request, person being reviewed) if the user may review this pickup."""
         req = self.requests.get(request_id)
         if req is None or req["status"] != "completed":
             raise ValueError("You can review only after the pickup is completed.")
@@ -268,7 +252,6 @@ class FoodRescueFacade:
             raise ValueError("Donation not found.")
         self.reports.add(user.id, donation_id, reason.strip())
 
-    # ---------- Notifications, dashboard and history ----------
 
     def notifications(self, user):
         rows = Database().fetch_all(

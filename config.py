@@ -1,6 +1,5 @@
 import os
 
-# Change these to match your MySQL setup, or set them as environment variables.
 MYSQL_HOST = os.environ.get("MYSQL_HOST", "localhost")
 MYSQL_PORT = int(os.environ.get("MYSQL_PORT", "3306"))
 MYSQL_USER = os.environ.get("MYSQL_USER", "root")

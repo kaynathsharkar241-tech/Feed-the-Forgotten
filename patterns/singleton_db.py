@@ -1,9 +1,3 @@
-"""
-SINGLETON PATTERN
------------------
-Only one Database object is ever created. Every part of the app that calls
-Database() gets the same object and shares the same MySQL connection.
-"""
 import threading
 
 import pymysql
@@ -43,7 +37,6 @@ class Database:
         return rows[0] if rows else None
 
     def execute(self, sql, params=()):
-        """Runs INSERT / UPDATE / DELETE. Returns the new row id for INSERT."""
         with self._lock:
             self._connection.ping(reconnect=True)
             with self._connection.cursor() as cursor:
