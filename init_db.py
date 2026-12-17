@@ -26,14 +26,14 @@ def create_tables():
     for statement in statements:
         lines = [l for l in statement.splitlines() if not l.strip().startswith("--")]
         if "".join(lines).strip():
-            Database().execute("\n".join(lines))
+            Database.get_instance().execute("\n".join(lines))
 
 
 def add_sample_data():
     from patterns.singleton_db import Database
     from services import AccountService, DonationService
 
-    if Database().fetch_one("SELECT id FROM users LIMIT 1"):
+    if Database.get_instance().fetch_one("SELECT id FROM users LIMIT 1"):
         print("Users already exist, so no sample data was added.")
         return
 

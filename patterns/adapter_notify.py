@@ -1,16 +1,19 @@
+from abc import ABC, abstractmethod
+
 from patterns.singleton_db import Database
 
 
-class Notifier:
+class Notifier(ABC):
 
+    @abstractmethod
     def send(self, user_id, message):
-        raise NotImplementedError
+        pass
 
 
 class InAppNotifier(Notifier):
 
     def send(self, user_id, message):
-        Database().execute(
+        Database.get_instance().execute(
             "INSERT INTO notifications (user_id, message) VALUES (%s, %s)",
             (user_id, message),
         )
@@ -27,7 +30,7 @@ class EmailAdapter(Notifier):
         self._email_service = email_service
 
     def send(self, user_id, message):
-        user = Database().fetch_one("SELECT email FROM users WHERE id = %s", (user_id,))
+        user = Database.get_instance().fetch_one("SELECT email FROM users WHERE id = %s", (user_id,))
         if user:
             self._email_service.send_email(user["email"], "Feed the Forgotten", message)
 

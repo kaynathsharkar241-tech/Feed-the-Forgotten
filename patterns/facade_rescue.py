@@ -254,15 +254,15 @@ class FoodRescueFacade:
 
 
     def notifications(self, user):
-        rows = Database().fetch_all(
+        rows = Database.get_instance().fetch_all(
             "SELECT * FROM notifications WHERE user_id = %s ORDER BY created_at DESC, id DESC",
             (user.id,),
         )
-        Database().execute("UPDATE notifications SET is_read = 1 WHERE user_id = %s", (user.id,))
+        Database.get_instance().execute("UPDATE notifications SET is_read = 1 WHERE user_id = %s", (user.id,))
         return rows
 
     def unread_count(self, user):
-        row = Database().fetch_one(
+        row = Database.get_instance().fetch_one(
             "SELECT COUNT(*) AS n FROM notifications WHERE user_id = %s AND is_read = 0", (user.id,)
         )
         return row["n"]

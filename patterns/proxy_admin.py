@@ -8,7 +8,7 @@ log = logging.getLogger("admin")
 class AdminService:
 
     def stats(self):
-        db = Database()
+        db = Database.get_instance()
         return {
             "users": db.fetch_one("SELECT COUNT(*) AS n FROM users")["n"],
             "donations": db.fetch_one("SELECT COUNT(*) AS n FROM donations")["n"],
@@ -19,29 +19,29 @@ class AdminService:
         }
 
     def all_users(self):
-        return Database().fetch_all("SELECT * FROM users ORDER BY created_at DESC")
+        return Database.get_instance().fetch_all("SELECT * FROM users ORDER BY created_at DESC")
 
     def set_user_active(self, user_id, active):
-        Database().execute("UPDATE users SET is_active = %s WHERE id = %s", (active, user_id))
+        Database.get_instance().execute("UPDATE users SET is_active = %s WHERE id = %s", (active, user_id))
 
     def all_donations(self):
-        return Database().fetch_all(
+        return Database.get_instance().fetch_all(
             "SELECT d.*, u.name AS donor_name FROM donations d "
             "JOIN users u ON u.id = d.donor_id ORDER BY d.created_at DESC"
         )
 
     def delete_donation(self, donation_id):
-        Database().execute("DELETE FROM donations WHERE id = %s", (donation_id,))
+        Database.get_instance().execute("DELETE FROM donations WHERE id = %s", (donation_id,))
 
     def all_reports(self):
-        return Database().fetch_all(
+        return Database.get_instance().fetch_all(
             "SELECT rp.*, u.name AS reporter_name, d.title "
             "FROM reports rp JOIN users u ON u.id = rp.reporter_id "
             "JOIN donations d ON d.id = rp.donation_id ORDER BY rp.status = 'open' DESC, rp.created_at DESC"
         )
 
     def resolve_report(self, report_id):
-        Database().execute("UPDATE reports SET status = 'resolved' WHERE id = %s", (report_id,))
+        Database.get_instance().execute("UPDATE reports SET status = 'resolved' WHERE id = %s", (report_id,))
 
 
 class AdminServiceProxy:
