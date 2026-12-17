@@ -1,3 +1,4 @@
+
 import threading
 
 import pymysql
@@ -7,12 +8,14 @@ import config
 
 
 class Database:
-    __instance = None
-    __mutex = threading.Lock()
-    __allow_create = False
-    instance_count = 0
+    __instance = None                 # the one private static instance (like loggerInstance = nullptr)
+    __mutex = threading.Lock()        # like "static mutex mtx" in the thread-safe Logger
+    __allow_create = False            # only get_instance() may call the constructor
+    instance_count = 0                # like "static int counter" in the Logger
 
     def __init__(self):
+        # "Private" constructor: Python has no private keyword,
+        # so we block any direct call like Database()
         if not Database.__allow_create:
             raise RuntimeError("Database is a Singleton. Use Database.get_instance() instead.")
 
@@ -29,21 +32,22 @@ class Database:
             cursorclass=pymysql.cursors.DictCursor,
             autocommit=True,
         )
-        self._query_lock = threading.Lock()
+        self._query_lock = threading.Lock()   # threads share one connection, so one query at a time
 
     @staticmethod
     def get_instance():
-        Database.__mutex.acquire()
+        # Public static getter (like Logger::getLogger())
+        Database.__mutex.acquire()            # like mtx.lock()
         try:
-            if Database.__instance is None:
+            if Database.__instance is None:   # like if (loggerInstance == nullptr)
                 Database.__allow_create = True
                 try:
-                    Database.__instance = Database()
+                    Database.__instance = Database()   # like loggerInstance = new Logger()
                 finally:
                     Database.__allow_create = False
         finally:
-            Database.__mutex.release()
-        return Database.__instance
+            Database.__mutex.release()        # like mtx.unlock()
+        return Database.__instance            # always the same instance
 
     def fetch_all(self, sql, params=()):
         with self._query_lock:
